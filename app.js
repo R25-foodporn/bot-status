@@ -465,20 +465,25 @@ function render(root, data) {
     const recent = isRecent(bot);
     const stale = recent ? "" : ` <span class="stale-note">(Stand ${escapeHtml(shortDate(bot.at))}, älter als 72 h)</span>`;
     return `
-      <article class="bot${recent ? "" : " stale"}">
-        <span class="badge ${escapeHtml(status)}">${escapeHtml(status)}</span>
-        <p class="name">${escapeHtml(bot.name)}</p>
-        <p class="input-label">Eingabe von dir</p>
-        <p class="task">${escapeHtml(needed)}${stale}</p>
+      <article class="bot bot-chip${recent ? "" : " stale"}" data-drill data-key="${escapeHtml(bot.name)}" data-title="${escapeHtml(bot.name)}: ${escapeHtml(status)}" data-detail="Eingabe von dir: ${escapeHtml(needed)}${recent ? "" : " (Stand " + escapeHtml(shortDate(bot.at)) + ", älter als 72 h)"}" data-source="">
+        <span class="dot ${escapeHtml(status)}" aria-hidden="true"></span>
+        <span class="name">${escapeHtml(bot.name)}</span>
+        <span class="sr-status">${escapeHtml(status)}</span>
       </article>
     `;
   }).join("");
 
   root.innerHTML = `
-    <p class="call-line">
-      <span class="call-label">Aktuelles Gespräch</span>
-      <span id="call-status" class="${callLiveClass}">${escapeHtml(callDetail)}</span>
-    </p>
+    <section class="section bots-top">
+      <div class="bots-head">
+        <h2>Bots</h2>
+        <p class="call-line">
+          <span class="call-label">Aktuelles Gespräch</span>
+          <span id="call-status" class="${callLiveClass}">${escapeHtml(callDetail)}</span>
+        </p>
+      </div>
+      <div class="bots-compact">${botsHtml}</div>
+    </section>
     <section class="section">
       <div class="top-grid">
         <article class="need need-tall need-wide">
@@ -492,10 +497,6 @@ function render(root, data) {
           ${topicsHtml}
         </article>
       </div>
-    </section>
-    <section class="section">
-      <h2>Bots</h2>
-      <div class="grid">${botsHtml}</div>
     </section>
     <div class="updated">
       <span>Aktualisiert: <span id="clock">${escapeHtml(stamp)}</span> <span id="reload-mode"></span></span>

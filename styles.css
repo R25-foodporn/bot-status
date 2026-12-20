@@ -318,3 +318,48 @@ body { padding-top: 26px; }
 .h-urgent { color: #e5484d; }
 .h-recent { margin-top: 14px !important; }
 .more-toggle { display: inline-block; margin-top: 8px; min-height: 44px; min-width: 120px; padding: 8px 14px; font: inherit; font-size: 16px; color: inherit; background: none; border: 1px dashed currentColor; border-radius: 10px; opacity: .85; cursor: pointer; }
+
+/* v26: Bots kompakt ganz oben, maximal zwei Zeilen */
+.bots-top { margin-bottom: 10px; }
+.bots-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.bots-head h2 { margin: 0 0 4px; }
+.bots-head .call-line { margin: 0 0 4px; }
+.bots-compact {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: max-content;
+  justify-content: start;
+  gap: 5px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.bot-chip {
+  position: relative;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.bot-chip .name { font-size: 13px; margin: 0; font-weight: 600; }
+.bot-chip .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: var(--bereit); }
+.bot-chip .dot.aktiv { background: var(--aktiv); }
+.bot-chip .dot.wartet { background: var(--wartet); }
+.bot-chip .dot.bereit { background: var(--bereit); }
+.bot-chip .dot.gespraech { background: var(--call); }
+.bot-chip .sr-status {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
