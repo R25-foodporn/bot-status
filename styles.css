@@ -547,3 +547,32 @@ h2 { font-size: 14px; margin-bottom: 8px; }
 .bot-card {
   scroll-snap-align: start;
 }
+
+/* v32: Komma-getrennte Stichworte ohne Rahmen/Felder für minimalen vertikalen Platz */
+.bot-card {
+  padding: 6px 10px;
+  gap: 2px;
+}
+.bot-card-head .name { font-size: 17px; line-height: 1.2; }
+.kw-row {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.kw-chip {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.kw-chip:hover { color: var(--call); text-decoration: underline; }
+.kw-sep { color: var(--muted); }
+.kw-empty { font-size: 13px; color: var(--muted); }

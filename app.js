@@ -543,7 +543,7 @@ function render(root, data) {
           <span class="name">${escapeHtml(bot.name)}</span>
           <span class="sr-status">${escapeHtml(status)}</span>
         </button>
-        <div class="kw-row">${kwChips.length ? kwChips.join("") : `<span class="kw-empty">Keine Themen</span>`}</div>
+        <div class="kw-row">${kwChips.length ? kwChips.join(`<span class="kw-sep">, </span>`) : `<span class="kw-empty">Keine Themen</span>`}</div>
       </article>
     `;
   }).join("");
