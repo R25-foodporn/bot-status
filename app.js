@@ -464,28 +464,86 @@ function render(root, data) {
     ((showOld ? topicsSorted.length > Math.min(topicsRecent.length, TOP_MAX) : hiddenTopics > 0)
       ? `<button type="button" class="more-toggle" data-toggle-old>${showOld ? "Weniger" : "Ältere (" + hiddenTopics + ")"}</button>` : "");
 
-  const topicChipLabel = (t) => {
+  const KW_STOP = new Set([
+    "der","die","das","den","dem","des","ein","eine","einem","einen","einer","eines",
+    "und","oder","mit","von","vom","zu","zum","zur","im","in","am","an","auf","bei",
+    "als","aus","nach","vor","über","unter","bis","pro","seit","für","um","rund",
+    "neu","neue","neuer","neues","neuen","drei","zwei","vier","fünf","alle","noch",
+    "keine","kein","nicht","ist","sind","war","hat","wird","wurde","soll","kann",
+    "weiter","mehr","jetzt","heute","morgen","gestern","erfasster","stand","links",
+    "anleitung","einschätzung","konzepte","ausgaben","start","kauf","volle","unterschrift",
+    "partnerschaft","businessplan","verkaufsskript","bot","bots","thema","themen",
+    "seite","projekt","projekte","liste","status","update","check","test","info","infos",
+    "frage","fragen","antwort","entwurf","entwürfe","plan","planung","übersicht","analyse",
+    "angelegt","erstellt","geplant","gesucht","fertig","aktiv","offen","erledigt","pausiert",
+    "übermittelt","bestätigt","besprochen","gemerkt","notiert","ausgewertet","geschlossen",
+    "dein","deine","mein","meine","ihr","ihre","sich","auch","nur","aber","wie","was","wer",
+    "live","kompakt","key","account","manager","oben","unten","darunter","zeilen","insgesamt"
+  ]);
+  const oneWordKeyword = (t, usedSet) => {
+    if (t && (t.keyword || t.stichwort)) return String(t.keyword || t.stichwort).trim();
     const raw = String((t && t.title) || "").trim();
-    const short = raw.length > 36 ? raw.slice(0, 35).trimEnd() + "…" : raw;
-    return short;
+    if (!raw) return "";
+    const tokens = raw
+      .replace(/[«»„“"()\[\],.;:!?\/]/g, " ")
+      .split(/\s+/)
+      .filter(Boolean);
+    const nouns = [];
+    const others = [];
+    for (const tok of tokens) {
+      const clean = tok.replace(/^[-–—]+|[-–—]+$/g, "");
+      if (!clean || clean.length < 3) continue;
+      if (/^\d+([.,']\d+)*%?$/.test(clean)) continue;
+      if (/^v\d/i.test(clean)) continue;
+      const parts = clean.includes("-") ? clean.split("-").filter((p) => p.length >= 3) : [clean];
+      for (const p of parts) {
+        const low = p.toLowerCase();
+        if (KW_STOP.has(low)) continue;
+        if (/^[A-ZÄÖÜ]/.test(p)) nouns.push(p); else others.push(p);
+      }
+    }
+    const candidates = nouns.concat(others);
+    for (const c of candidates) {
+      if (!usedSet.has(c.toLowerCase())) return c;
+    }
+    return candidates[0] || (tokens[0] || "").slice(0, 16);
   };
-  const topicChipsSource = (topicsRecent.length ? topicsRecent : topicsSorted).slice(0, 8);
-  const topicChipsHtml = topicChipsSource.map((t) => {
-    const c = fmtCode(t.id);
-    const key = c ? `${c} · ${t.bot || ""}` : (t.bot || "");
-    return `<button type="button" class="topic-chip" data-drill data-key="${escapeHtml(key)}" data-title="${escapeHtml(t.title || "")}" data-detail="${escapeHtml(t.detail || t.title || "")}" data-source="${escapeHtml(fmtWhen(t.at, true))}">${c ? `<span class="code-tag">${escapeHtml(c)}</span>` : ""}<span>${escapeHtml(topicChipLabel(t))}</span></button>`;
-  }).join("");
+
+  const botKey = (name) => String(name || "").trim().toLowerCase();
+  const topicsByBot = new Map();
+  for (const t of topicsSorted) {
+    const k = botKey(t.bot);
+    if (!k) continue;
+    if (!topicsByBot.has(k)) topicsByBot.set(k, []);
+    topicsByBot.get(k).push(t);
+  }
 
   const botsHtml = bots.map((bot) => {
     const status = (bot.status || "bereit").toLowerCase();
     const needed = bot.input || bot.task || "Keine Eingabe nötig";
     const recent = isRecent(bot);
-    const stale = recent ? "" : ` <span class="stale-note">(Stand ${escapeHtml(shortDate(bot.at))}, älter als 72 h)</span>`;
+    const botTopics = topicsByBot.get(botKey(bot.name)) || [];
+    const usedKw = new Set();
+    const kwChips = [];
+    for (const t of botTopics) {
+      if (kwChips.length >= 4) break;
+      const kw = oneWordKeyword(t, usedKw);
+      if (!kw) continue;
+      const low = kw.toLowerCase();
+      if (usedKw.has(low)) continue;
+      usedKw.add(low);
+      const c = fmtCode(t.id);
+      const key = c ? `${c} · ${t.bot || bot.name}` : (t.bot || bot.name);
+      kwChips.push(`<button type="button" class="kw-chip" data-drill data-key="${escapeHtml(key)}" data-title="${escapeHtml(t.title || "")}" data-detail="${escapeHtml(t.detail || t.title || "")}" data-source="${escapeHtml(fmtWhen(t.at, true))}">${escapeHtml(kw)}</button>`);
+    }
     return `
-      <article class="bot bot-chip${recent ? "" : " stale"}" data-drill data-key="${escapeHtml(bot.name)}" data-title="${escapeHtml(bot.name)}: ${escapeHtml(status)}" data-detail="Eingabe von dir: ${escapeHtml(needed)}${recent ? "" : " (Stand " + escapeHtml(shortDate(bot.at)) + ", älter als 72 h)"}" data-source="">
-        <span class="dot ${escapeHtml(status)}" aria-hidden="true"></span>
-        <span class="name">${escapeHtml(bot.name)}</span>
-        <span class="sr-status">${escapeHtml(status)}</span>
+      <article class="bot-card${recent ? "" : " stale"}">
+        <button type="button" class="bot-card-head" data-drill data-key="${escapeHtml(bot.name)}" data-title="${escapeHtml(bot.name)}: ${escapeHtml(status)}" data-detail="Eingabe von dir: ${escapeHtml(needed)}${recent ? "" : " (Stand " + escapeHtml(shortDate(bot.at)) + ", älter als 72 h)"}" data-source="">
+          <span class="dot ${escapeHtml(status)}" aria-hidden="true"></span>
+          <span class="name">${escapeHtml(bot.name)}</span>
+          <span class="sr-status">${escapeHtml(status)}</span>
+        </button>
+        <div class="kw-row">${kwChips.length ? kwChips.join("") : `<span class="kw-empty">Keine Themen</span>`}</div>
       </article>
     `;
   }).join("");
@@ -493,14 +551,13 @@ function render(root, data) {
   root.innerHTML = `
     <section class="section bots-top">
       <div class="bots-head">
-        <h2>Bots</h2>
+        <h2>Bots &amp; Themen</h2>
         <p class="call-line">
           <span class="call-label">Aktuelles Gespräch</span>
           <span id="call-status" class="${callLiveClass}">${escapeHtml(callDetail)}</span>
         </p>
       </div>
-      <div class="bots-compact">${botsHtml}</div>
-      ${topicChipsHtml ? `<div class="topics-top"><span class="topics-top-label">Letzte Themen</span><div class="topics-chips">${topicChipsHtml}</div></div>` : ""}
+      <div class="bots-grid">${botsHtml}</div>
     </section>
     <section class="section">
       <div class="top-grid">
