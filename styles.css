@@ -521,3 +521,16 @@ h2 { font-size: 14px; margin-bottom: 8px; }
 .rows-urgent .row-text { font-size: 20px; line-height: 1.35; }
 .rows-small .row-text { font-size: 17px; line-height: 1.35; }
 .rows-small .row-meta { font-size: 14px; }
+
+/* v30: Maximal 3 Stichworte pro Bot und strikt 2 Zeilen für die Bot-Karten */
+.bots-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: minmax(230px, 1fr);
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}

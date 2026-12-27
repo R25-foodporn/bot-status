@@ -526,7 +526,7 @@ function render(root, data) {
     const usedKw = new Set();
     const kwChips = [];
     for (const t of botTopics) {
-      if (kwChips.length >= 4) break;
+      if (kwChips.length >= 3) break;
       const kw = oneWordKeyword(t, usedKw);
       if (!kw) continue;
       const low = kw.toLowerCase();
