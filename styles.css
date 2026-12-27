@@ -534,3 +534,16 @@ h2 { font-size: 14px; margin-bottom: 8px; }
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
 }
+
+/* v31: Sauberes horizontales Schieben in genau 2 Zeilen ohne dritte Zeile */
+.bots-grid {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: 270px;
+  scroll-snap-type: x proximity;
+  padding-bottom: 4px;
+}
+.bot-card {
+  scroll-snap-align: start;
+}
