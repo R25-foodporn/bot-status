@@ -426,14 +426,19 @@ function render(root, data) {
   const urgentSort = (x, y) => (fristMs(x) - fristMs(y)) || (prioOf(x) - prioOf(y)) || String(x.since || "").localeCompare(String(y.since || ""));
   const dringend = pending.filter((p) => p.dringend).sort(urgentSort);
   const pendSorted = dringend.concat(pending.filter((p) => !p.dringend).sort((x, y) => String(y.since || "").localeCompare(String(x.since || ""))));
-  const row = (cls, bot, when, text, extra, detail) =>
-    `<li><button type="button" class="row ${cls}" data-drill data-key="${escapeHtml(bot)}" data-title="${escapeHtml(text)}" data-detail="${escapeHtml(detail || text)}" data-source="${escapeHtml(when)}"><span class="row-meta"><b>${escapeHtml(bot)}</b> ${escapeHtml(when)}${extra || ""}</span><span class="row-text">${escapeHtml(text)}</span></button></li>`;
+  const fmtCode = (id) => id ? String(id).trim().toUpperCase() : "";
+  const row = (cls, code, bot, when, text, extra, detail) => {
+    const c = fmtCode(code);
+    const badge = c ? `<span class="code-tag">${escapeHtml(c)}</span> ` : "";
+    const key = c ? `${c} · ${bot}` : bot;
+    return `<li><button type="button" class="row ${cls}" data-drill data-key="${escapeHtml(key)}" data-title="${escapeHtml(text)}" data-detail="${escapeHtml(detail || text)}" data-source="${escapeHtml(when)}"><span class="row-meta">${badge}<b>${escapeHtml(bot)}</b> ${escapeHtml(when)}${extra || ""}</span><span class="row-text">${escapeHtml(text)}</span></button></li>`;
+  };
 
   const pendHtml = pendSorted.length
     ? `<ol class="rows rows-big">${pendSorted.map((p) => {
         const overdue = p.dringend && fristMs(p) < now;
         const tag = p.dringend ? ` <span class="tag-urgent${overdue ? " overdue" : ""}">dringend${fristLabel(p) ? " bis " + escapeHtml(fristLabel(p)) : ""}</span>` : "";
-        return row(p.dringend ? "is-urgent" : "", p.bot || "", "seit " + fmtWhen(p.since, false), p.title || "", tag, p.detail);
+        return row(p.dringend ? "is-urgent" : "", p.id, p.bot || "", "seit " + fmtWhen(p.since, false), p.title || "", tag, p.detail);
       }).join("")}</ol>`
     : `<p class="empty">Gerade ist nichts für dich pendent.</p>`;
 
@@ -442,7 +447,7 @@ function render(root, data) {
   const urgHtml = dringend.length
     ? `<ol class="rows rows-urgent">${urgShown.map((p) => {
         const overdue = fristMs(p) < now;
-        return row("is-urgent" + (overdue ? " overdue" : ""), p.bot || "", fristLabel(p) || "ohne Frist", p.title || "", "", p.detail);
+        return row("is-urgent" + (overdue ? " overdue" : ""), p.id, p.bot || "", fristLabel(p) || "ohne Frist", p.title || "", "", p.detail);
       }).join("")}</ol>` + (dringend.length > URG_MAX
         ? `<button type="button" class="more-toggle" data-toggle-urgent>${showMoreUrgent ? "Weniger" : "Weitere (" + (dringend.length - URG_MAX) + ")"}</button>`
         : "")
@@ -454,10 +459,22 @@ function render(root, data) {
   const topicsShown = showOld ? topicsSorted : topicsRecent.slice(0, TOP_MAX);
   const hiddenTopics = topicsSorted.length - topicsShown.length;
   const topicsHtml = (topicsShown.length
-    ? `<ol class="rows rows-small">${topicsShown.map((t) => row("", t.bot || "", fmtWhen(t.at, true), t.title || "", "", t.detail)).join("")}</ol>`
+    ? `<ol class="rows rows-small">${topicsShown.map((t) => row("", t.id, t.bot || "", fmtWhen(t.at, true), t.title || "", "", t.detail)).join("")}</ol>`
     : `<p class="empty">In den letzten 72 Stunden nichts besprochen.</p>`) +
     ((showOld ? topicsSorted.length > Math.min(topicsRecent.length, TOP_MAX) : hiddenTopics > 0)
       ? `<button type="button" class="more-toggle" data-toggle-old>${showOld ? "Weniger" : "Ältere (" + hiddenTopics + ")"}</button>` : "");
+
+  const topicChipLabel = (t) => {
+    const raw = String((t && t.title) || "").trim();
+    const short = raw.length > 36 ? raw.slice(0, 35).trimEnd() + "…" : raw;
+    return short;
+  };
+  const topicChipsSource = (topicsRecent.length ? topicsRecent : topicsSorted).slice(0, 8);
+  const topicChipsHtml = topicChipsSource.map((t) => {
+    const c = fmtCode(t.id);
+    const key = c ? `${c} · ${t.bot || ""}` : (t.bot || "");
+    return `<button type="button" class="topic-chip" data-drill data-key="${escapeHtml(key)}" data-title="${escapeHtml(t.title || "")}" data-detail="${escapeHtml(t.detail || t.title || "")}" data-source="${escapeHtml(fmtWhen(t.at, true))}">${c ? `<span class="code-tag">${escapeHtml(c)}</span>` : ""}<span>${escapeHtml(topicChipLabel(t))}</span></button>`;
+  }).join("");
 
   const botsHtml = bots.map((bot) => {
     const status = (bot.status || "bereit").toLowerCase();
@@ -483,6 +500,7 @@ function render(root, data) {
         </p>
       </div>
       <div class="bots-compact">${botsHtml}</div>
+      ${topicChipsHtml ? `<div class="topics-top"><span class="topics-top-label">Letzte Themen</span><div class="topics-chips">${topicChipsHtml}</div></div>` : ""}
     </section>
     <section class="section">
       <div class="top-grid">

@@ -363,3 +363,65 @@ body { padding-top: 26px; }
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
+
+/* v27: Bestehende Kurzcodes (P../T..) + Stichwort-Chips der letzten Themen oben */
+.code-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--call);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  vertical-align: baseline;
+}
+.rows-urgent .code-tag {
+  color: #ffb4b4;
+  border-color: rgba(229, 72, 77, .45);
+  background: rgba(229, 72, 77, .18);
+}
+.topics-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.topics-top-label {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex: 0 0 auto;
+}
+.topics-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+}
+.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.topic-chip .code-tag {
+  padding: 0 4px;
+  font-size: 10px;
+  border: 0;
+  background: transparent;
+}
